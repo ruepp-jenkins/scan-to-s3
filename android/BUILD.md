@@ -2,9 +2,9 @@
 
 ## Prerequisites
 
-- **Android Studio** Hedgehog (2023.1.1) or newer
+- **Android Studio** (current stable release, with support for Android Gradle plugin 9.5)
 - **JDK 17** (bundled with Android Studio)
-- **Android SDK 36** (install via Android Studio → SDK Manager)
+- **Android SDK 37.2** (install via Android Studio → SDK Manager)
 - A physical Android device or emulator running Android 8.0+ (API 26+)
 
 ## Local Development
@@ -83,7 +83,7 @@ docker build --output=. .
 ```
 
 This builds the unsigned release APK and copies it to the current directory. The multi-stage Dockerfile:
-1. Installs JDK 17, Gradle 9.3.1, Android SDK 36, build-tools 36.0.0
+1. Installs JDK 25, Gradle 9.9.3, Android SDK 37.2, build-tools 37.0.0
 2. Generates the Gradle wrapper
 3. Runs `assembleRelease`
 4. Outputs just the `.apk` file

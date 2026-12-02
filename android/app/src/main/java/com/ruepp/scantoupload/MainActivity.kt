@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.ruepp.scantoupload.data.preferences.ServerConfig
+import com.ruepp.scantoupload.ui.LocalNetworkPermissionGate
 import com.ruepp.scantoupload.ui.navigation.AppNavigation
 import com.ruepp.scantoupload.ui.theme.ScanToUploadTheme
 
@@ -32,10 +33,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavigation(
-                        serverConfig = serverConfig,
-                        sharedUris = sharedUris
-                    )
+                    LocalNetworkPermissionGate {
+                        AppNavigation(
+                            serverConfig = serverConfig,
+                            sharedUris = sharedUris
+                        )
+                    }
                 }
             }
         }

@@ -9,7 +9,7 @@ const router = Router();
 
 const loginLimiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 5,
+  limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many login attempts, please try again later' },
@@ -31,7 +31,7 @@ router.post('/login', loginLimiter, async (req, res) => {
       reason: 'pending_login_validation',
     });
 
-    const { username, password } = req.body;
+    const { username, password } = req.body ?? {};
 
     if (!username || !password) {
       setRequestAuth(req, {
@@ -101,7 +101,7 @@ router.post('/hash-password', async (req, res) => {
     return res.status(404).json({ error: 'Not found' });
   }
 
-  const { password } = req.body;
+  const { password } = req.body ?? {};
   if (!password) {
     setRequestAuth(req, {
       authorized: false,

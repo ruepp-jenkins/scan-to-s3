@@ -1,6 +1,6 @@
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 function normalizeEndpoint(endpoint) {
   if (!endpoint) return endpoint;

@@ -46,7 +46,7 @@ Open http://localhost:3000 in your browser.
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22+
 - npm
 
 ### Setup

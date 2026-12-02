@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17-jdk-jammy
+FROM eclipse-temurin:25-jdk-resolute
 
 ENV ANDROID_HOME=/opt/android-sdk
 ENV GRADLE_HOME=/opt/gradle
@@ -9,28 +9,28 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip wget && \
     rm -rf /var/lib/apt/lists/*
 
-# Install Gradle 9.3.1 (matches gradle-wrapper.properties)
-RUN wget -q https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -O /tmp/gradle.zip && \
+# Install Gradle 9.9.3 (matches gradle-wrapper.properties)
+RUN wget -q https://services.gradle.org/distributions/gradle-9.9.3-bin.zip -O /tmp/gradle.zip && \
     unzip -q /tmp/gradle.zip -d /opt && \
-    mv /opt/gradle-9.3.1 ${GRADLE_HOME} && \
+    mv /opt/gradle-9.9.3 ${GRADLE_HOME} && \
     rm /tmp/gradle.zip
 
 # Install Android command-line tools
 RUN mkdir -p ${ANDROID_HOME}/cmdline-tools && \
-    wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip && \
+    wget -q https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip -O /tmp/cmdline-tools.zip && \
     unzip -q /tmp/cmdline-tools.zip -d ${ANDROID_HOME}/cmdline-tools && \
     mv ${ANDROID_HOME}/cmdline-tools/cmdline-tools ${ANDROID_HOME}/cmdline-tools/latest && \
     rm /tmp/cmdline-tools.zip
 
 # Accept licenses and install SDK components
 RUN yes | sdkmanager --licenses > /dev/null 2>&1 && \
-    sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+    sdkmanager "platforms;android-37.2" "build-tools;37.0.0" "platform-tools"
 
 WORKDIR /app
 COPY . .
 
 # Generate the Gradle wrapper
-RUN gradle wrapper --gradle-version 9.3.1
+RUN gradle wrapper --gradle-version 9.9.3
 
 # Entrypoint: generate keystore if missing (from mounted folder), then build
 CMD [ "/bin/bash", "-c", "\

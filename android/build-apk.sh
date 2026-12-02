@@ -29,7 +29,7 @@ if [ ! -f "${KEYSTORE_DIR}/release.jks" ] && docker volume inspect "${LEGACY_VOL
     docker run --rm \
         -v "${LEGACY_VOLUME_NAME}:/legacy:ro" \
         -v "${KEYSTORE_DIR}:/keystore" \
-        alpine:3.20 \
+        alpine:3.24 \
         sh -c "cp /legacy/release.jks /keystore/release.jks 2>/dev/null || true; cp /legacy/keystore.properties /keystore/keystore.properties 2>/dev/null || true"
 fi
 

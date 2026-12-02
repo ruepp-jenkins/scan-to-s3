@@ -8,7 +8,7 @@ const router = Router();
 
 router.post('/presigned-url', authenticateToken, async (req, res) => {
   try {
-    const { filename } = req.body;
+    const { filename } = req.body ?? {};
 
     if (!filename) {
       return res.status(400).json({ error: 'Filename is required' });

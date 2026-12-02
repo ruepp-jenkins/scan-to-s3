@@ -15,7 +15,7 @@ router.get('/status', (req, res) => {
 
 router.post('/upload/presigned-url', async (req, res) => {
   try {
-    const { filename } = req.body;
+    const { filename } = req.body ?? {};
 
     if (!filename) {
       return res.status(400).json({ error: 'Filename is required' });

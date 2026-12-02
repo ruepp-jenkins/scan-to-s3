@@ -3,11 +3,12 @@ FROM node:lts-alpine AS builder
 WORKDIR /app
 
 COPY backend/package*.json ./
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 FROM node:lts-alpine
 
-RUN addgroup -g 1001 -S nodejs && \
+RUN apk upgrade --no-cache && \
+    addgroup -g 1001 -S nodejs && \
     adduser -S nodejs -u 1001
 
 WORKDIR /app
