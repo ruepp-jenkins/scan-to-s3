@@ -48,6 +48,15 @@ import com.ruepp.scantoupload.ui.theme.Red
 import com.ruepp.scantoupload.viewmodel.FileUploadStatus
 import com.ruepp.scantoupload.viewmodel.UploadViewModel
 
+private val PICKER_MIME_TYPES = arrayOf(
+    "application/pdf",
+    "application/zip",
+    "application/x-zip-compressed",
+    "application/x-7z-compressed",
+    // Some file providers do not know 7z; other files are rejected by name
+    "application/octet-stream"
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UploadScreen(
@@ -61,11 +70,11 @@ fun UploadScreen(
 
     // Handle shared URIs on first composition
     LaunchedEffect(sharedUris) {
-        if (sharedUris.isNotEmpty()) {
-            viewModel.addFiles(sharedUris, contentResolver)
-            viewModel.uploadAll(contentResolver)
-        }
+        viewModel.addShared(sharedUris, contentResolver)
     }
+
+    val archive by viewModel.archives.state.collectAsState()
+    archive?.let { ArchiveDialog(it, viewModel.archives) }
 
     // Handle invalid token
     LaunchedEffect(uiState.tokenInvalid) {
@@ -132,13 +141,13 @@ fun UploadScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(
-                    onClick = { filePicker.launch(arrayOf("application/pdf")) },
+                    onClick = { filePicker.launch(PICKER_MIME_TYPES) },
                     enabled = !uiState.isUploading,
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Select PDF")
+                    Text("Select files")
                 }
 
                 if (hasFiles) {
@@ -162,6 +171,14 @@ fun UploadScreen(
                 }
             }
 
+            uiState.notice?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Red
+                )
+            }
+
             Spacer(modifier = Modifier.height(12.dp))
 
             if (!hasFiles) {
@@ -172,7 +189,7 @@ fun UploadScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "No files selected.\nTap \"Select PDF\" or share a PDF from another app.",
+                        text = "No files selected.\nTap \"Select files\" or share a PDF, ZIP or 7z from another app.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(32.dp)

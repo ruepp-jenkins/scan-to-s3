@@ -1,0 +1,10 @@
+{
+  "name": "pdf-uploader-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser libraries, copied to public/vendor by the Dockerfile",
+  "dependencies": {
+    "@zip.js/zip.js": "^2.25.1",
+    "7z-wasm": "^1.2.0"
+  }
+}

@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ruepp.scantoupload.data.api.ApiClient
 import com.ruepp.scantoupload.data.api.ApiException
+import com.ruepp.scantoupload.data.archive.ArchiveReader
 import com.ruepp.scantoupload.data.preferences.ServerConfig
 import com.ruepp.scantoupload.util.ProgressRequestBody
 import kotlinx.coroutines.Dispatchers
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 
 enum class FileUploadStatus {
     PENDING, UPLOADING, SUCCESS, ERROR
@@ -32,11 +34,13 @@ data class FileItem(
 data class UploadUiState(
     val files: List<FileItem> = emptyList(),
     val isUploading: Boolean = false,
-    val tokenInvalid: Boolean = false
+    val tokenInvalid: Boolean = false,
+    val notice: String? = null
 )
 
 class UploadViewModel(
-    private val serverConfig: ServerConfig
+    private val serverConfig: ServerConfig,
+    cacheDir: File
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UploadUiState())
@@ -44,24 +48,61 @@ class UploadViewModel(
 
     private val apiClient = ApiClient(serverConfig)
 
+    /** Extracted PDFs of archives are added and uploaded right away */
+    val archives = ArchiveController(viewModelScope, cacheDir) { items, contentResolver ->
+        _uiState.update { it.copy(files = it.files + items) }
+        uploadAll(contentResolver)
+    }
+
+    private var sharedHandled = false
+
+    /** PDFs shared by another app are uploaded right away, archives show their content first */
+    fun addShared(uris: List<Uri>, contentResolver: ContentResolver) {
+        // The screen is composed again after e.g. a rotation
+        if (sharedHandled || uris.isEmpty()) return
+        sharedHandled = true
+        addFiles(uris, contentResolver)
+        uploadAll(contentResolver)
+    }
+
     fun addFiles(uris: List<Uri>, contentResolver: ContentResolver) {
+        var ignored = false
         val newFiles = uris.mapNotNull { uri ->
+            val name = getFileName(uri, contentResolver) ?: "document.pdf"
+            val isPdf = name.endsWith(".pdf", ignoreCase = true) ||
+                contentResolver.getType(uri) == "application/pdf"
+            if (!isPdf) {
+                if (ArchiveReader.isArchive(name)) {
+                    archives.add(uri, name, contentResolver)
+                } else {
+                    ignored = true
+                }
+                return@mapNotNull null
+            }
+
             val existing = _uiState.value.files.any { it.uri == uri }
             if (existing) return@mapNotNull null
 
-            val name = getFileName(uri, contentResolver) ?: "document.pdf"
             val size = getFileSize(uri, contentResolver)
             FileItem(uri = uri, name = name, size = size)
         }
-        _uiState.update { it.copy(files = it.files + newFiles) }
+        _uiState.update {
+            it.copy(
+                files = it.files + newFiles,
+                notice = if (ignored) "Only PDF, ZIP and 7z files are supported" else null
+            )
+        }
     }
 
     fun removeFile(uri: Uri) {
         _uiState.update { it.copy(files = it.files.filter { f -> f.uri != uri }) }
+        archives.delete(uri)
     }
 
     fun clearCompleted() {
-        _uiState.update { it.copy(files = it.files.filter { f -> f.status != FileUploadStatus.SUCCESS }) }
+        val completed = _uiState.value.files.filter { it.status == FileUploadStatus.SUCCESS }
+        _uiState.update { it.copy(files = it.files - completed.toSet()) }
+        completed.forEach { archives.delete(it.uri) }
     }
 
     fun uploadAll(contentResolver: ContentResolver) {
@@ -70,11 +111,14 @@ class UploadViewModel(
         _uiState.update { it.copy(isUploading = true) }
 
         viewModelScope.launch(Dispatchers.IO) {
-            val files = _uiState.value.files.toList()
+            // Looked up one by one, files can be added while uploading
+            val attempted = mutableSetOf<Uri>()
 
-            for (i in files.indices) {
-                val file = files[i]
-                if (file.status == FileUploadStatus.SUCCESS) continue
+            while (true) {
+                val file = _uiState.value.files.firstOrNull {
+                    it.status != FileUploadStatus.SUCCESS && it.uri !in attempted
+                } ?: break
+                attempted.add(file.uri)
 
                 updateFileStatus(file.uri, FileUploadStatus.UPLOADING, 0)
 

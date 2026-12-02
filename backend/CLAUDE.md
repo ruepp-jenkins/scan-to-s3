@@ -38,6 +38,8 @@ This is a PDF upload application with browser-to-S3 direct uploads via presigned
 - `js/auth.js` - JWT token management in localStorage
 - `js/upload.js` - XHR-based file upload with progress tracking
 - `js/app.js` - UI logic for drag-drop and file queue management
+- `js/archive/` - ZIP/7z handling in the browser (dialog, readers, upload names). The Android app mirrors the naming rules in `data/archive/ArchiveNames.kt`, which depend on `sanitizeFilename()` in `s3.js`
+- `package.json` - browser libraries, copied to `public/vendor` by the Dockerfile
 
 **Upload Flow**
 1. Frontend requests presigned URL from `/api/upload/presigned-url`

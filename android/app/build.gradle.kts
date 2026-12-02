@@ -102,6 +102,11 @@ dependencies {
     // OkHttp
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
 
+    // Archives: ZIP (incl. encrypted) and 7z (xz provides LZMA)
+    implementation("net.lingala.zip4j:zip4j:2.11.6")
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation("org.tukaani:xz:1.12")
+
     // Encrypted SharedPreferences
     implementation("androidx.security:security-crypto:1.1.0")
 

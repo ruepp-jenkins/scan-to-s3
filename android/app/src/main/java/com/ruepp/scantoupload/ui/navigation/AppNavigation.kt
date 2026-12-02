@@ -2,6 +2,7 @@ package com.ruepp.scantoupload.ui.navigation
 
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -20,6 +21,7 @@ fun AppNavigation(
     sharedUris: List<Uri>
 ) {
     val navController = rememberNavController()
+    val cacheDir = LocalContext.current.applicationContext.cacheDir
 
     val startDestination = if (serverConfig.isConfigured()) "upload" else "setup"
 
@@ -48,7 +50,7 @@ fun AppNavigation(
                 factory = object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                        return UploadViewModel(serverConfig) as T
+                        return UploadViewModel(serverConfig, cacheDir) as T
                     }
                 }
             )

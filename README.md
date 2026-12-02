@@ -6,6 +6,7 @@ Web application for uploading PDF files to S3-compatible storage (Mega.nz S4) us
 
 - Username/password authentication with JWT
 - Drag-and-drop multi-file upload
+- ZIP and 7z archives (also password protected): pick the PDFs in a folder tree, extraction happens in the browser or app, never on the server. Equal file names get the folder path as prefix
 - Direct browser-to-S3 uploads via presigned URLs
 - Progress tracking for each file
 - Duplicate file detection (if storage supports `If-None-Match`)
@@ -58,6 +59,9 @@ npm run dev
 ```
 
 The server will start on http://localhost:3000.
+
+The browser libraries for archives are only copied into the Docker image (`public/vendor`).
+7z support uses [7z-wasm](https://github.com/use-strict/7z-wasm) (GNU LGPL + unRAR restriction); its license files are served under `/vendor/7z/`.
 
 ## API Endpoints
 

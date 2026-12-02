@@ -1,5 +1,7 @@
 import Auth from './auth.js';
 import Upload from './upload.js';
+import { pickFromArchive } from './archive/dialog.js';
+import { isArchive } from './archive/reader.js';
 
 const app = {
   fileQueue: [],
@@ -89,23 +91,36 @@ const app = {
     this.showLoginSection();
   },
 
-  handleFileSelect(files) {
-    const pdfFiles = Array.from(files).filter(
-      (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+  async handleFileSelect(files) {
+    const selected = Array.from(files);
+    const archives = selected.filter((f) => isArchive(f.name));
+    const pdfFiles = selected.filter(
+      (f) => !isArchive(f.name) && (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))
     );
+    this.fileInput.value = '';
 
-    if (pdfFiles.length === 0) {
-      alert('Please select PDF files only');
+    if (pdfFiles.length === 0 && archives.length === 0) {
+      alert('Please select PDF, ZIP or 7z files only');
       return;
     }
 
-    pdfFiles.forEach((file) => {
+    this.enqueue(pdfFiles);
+
+    // One dialog after the other
+    for (const archive of archives) {
+      this.enqueue(await pickFromArchive(archive));
+    }
+  },
+
+  enqueue(files) {
+    if (files.length === 0) return;
+
+    files.forEach((file) => {
       const id = `file-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       this.fileQueue.push({ id, file, status: 'pending', progress: 0 });
     });
 
     this.renderFileList();
-    this.fileInput.value = '';
     this.startUploadIfNeeded();
   },
 
